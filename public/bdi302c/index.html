@@ -1,0 +1,525 @@
+<!DOCTYPE html>
+<html lang="vi" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>BDI302c — Hệ Thống Thi Thử & Ôn Tập (75 Câu / Đề)</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23161614'/%3E%3Ctext x='16' y='21' text-anchor='middle' font-family='monospace' font-weight='700' font-size='13' fill='%23ffffff'%3EBDI%3C/text%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:ital,wght@0,400;0,500;0,600;0,700;1,400&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <!-- TOP NAVIGATION BAR -->
+  <header class="topbar" id="app-topbar">
+    <div class="topbar-inner">
+      <button class="brand-btn" type="button" onclick="app.navigate('sets')" title="Về danh sách bộ đề">
+        <span class="brand-code">BDI302c</span>
+        <span class="brand-divider"></span>
+        <span class="brand-text">
+          <span class="brand-name">Big Data Integration</span>
+          <span class="brand-meta">Semester 5 · 500 câu · 75 câu/đề</span>
+        </span>
+      </button>
+
+      <nav class="primary-nav" aria-label="Điều hướng chính">
+        <button class="nav-tab active" type="button" data-view="sets" onclick="app.navigate('sets')">
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18M9 4v16"/></svg>
+          <span>Bộ đề 75 câu</span>
+        </button>
+        <button class="nav-tab" type="button" data-view="study" onclick="app.navigate('study')">
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+          <span>Ôn tập & Tra cứu</span>
+        </button>
+        <button class="nav-tab" type="button" data-view="notebook" onclick="app.navigate('notebook')">
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>
+          <span>Câu sai & Đã lưu</span>
+          <span class="nav-count" id="nav-notebook-count" hidden>0</span>
+        </button>
+        <button class="nav-tab" type="button" data-view="history" onclick="app.navigate('history')">
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><path d="M12 8v4l3 3"/><circle cx="12" cy="12" r="9"/></svg>
+          <span>Lịch sử thi</span>
+        </button>
+      </nav>
+
+      <div class="topbar-actions">
+        <div class="mastery-pill" title="Số câu đã trả lời đúng ít nhất 1 lần trên tổng 500 câu">
+          <span class="mastery-dot"></span>
+          <span id="header-mastery-text">0 / 500 đã nắm</span>
+        </div>
+        <button class="icon-btn" type="button" onclick="app.openShortcutsModal()" title="Phím tắt bàn phím (?)">
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><rect x="2" y="6" width="20" height="12" rx="2"/><path d="M6 10h.01M10 10h.01M14 10h.01M18 10h.01M8 14h8"/></svg>
+        </button>
+        <button class="icon-btn" type="button" id="theme-toggle" onclick="app.toggleTheme()" title="Chuyển giao diện Sáng / Tối">
+          <svg class="icon icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+          <svg class="icon icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- MAIN WORKSPACE -->
+  <main class="workspace" id="app-workspace">
+
+    <!-- =========================================================
+         VIEW 1: BỘ ĐỀ 75 CÂU (EXAM HUB)
+         ========================================================= -->
+    <section id="view-sets" class="view-section active">
+      <div class="container">
+        <!-- Resume Unfinished Exam Banner -->
+        <div id="resume-exam-banner" class="resume-strip" hidden></div>
+
+        <!-- Editorial Header & Metrics -->
+        <div class="hub-header">
+          <div class="hub-intro">
+            <div class="eyebrow">NGÂN HÀNG CÂU HỎI CHÍNH THỨC · SLIDE 1–515</div>
+            <h1 class="page-title">Hệ thống chia đề thi & ôn tập BDI302c</h1>
+            <p class="page-desc">
+              Toàn bộ <strong>500 câu hỏi</strong> từ bộ slide gốc được chuẩn hóa đáp án và chia thành các bộ đề cố định <strong>75 câu / đề</strong>. Hỗ trợ cả câu hỏi một đáp án, câu hỏi nhiều lựa chọn (checkbox), bảng dữ liệu và truy vấn SQL / MongoDB / Spark.
+            </p>
+            <div class="resource-links">
+              <a class="text-link" href="https://akanemo22.github.io/">
+                <span>← Cổng môn khác (ADY201m · MAS202 · SSG105)</span>
+              </a>
+              <span class="dot-sep">·</span>
+              <a class="text-link" id="link-source-deck" href="#" target="_blank" rel="noopener">
+                <svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+                <span>Mở Google Slides gốc (515 slides)</span>
+              </a>
+              <span class="dot-sep">·</span>
+              <a class="text-link" id="link-theory-doc" href="#" target="_blank" rel="noopener">
+                <svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+                <span>Tài liệu đọc hiểu Theory BDI302c</span>
+              </a>
+              <span class="dot-sep">·</span>
+              <button class="text-link-btn" type="button" onclick="app.openStudyWithFilter({ special: 'conflicts' })">
+                <span>Xem 12 câu xung đột & lưu ý đặc biệt trong slide</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="metrics-grid">
+            <div class="metric-box">
+              <div class="metric-label">Tổng câu hỏi</div>
+              <div class="metric-value mono">500</div>
+              <div class="metric-sub">425 câu độc nhất · 75 câu lặp</div>
+            </div>
+            <div class="metric-box">
+              <div class="metric-label">Quy chuẩn mỗi đề</div>
+              <div class="metric-value mono">75 <span class="metric-unit">câu</span></div>
+              <div class="metric-sub">7 đề theo thứ tự · 6 đề lọc trùng</div>
+            </div>
+            <div class="metric-box">
+              <div class="metric-label">Tiến độ đã nắm</div>
+              <div class="metric-value mono" id="metric-mastered">0%</div>
+              <div class="metric-bar"><div class="metric-bar-fill" id="metric-mastered-bar" style="width:0%"></div></div>
+            </div>
+            <div class="metric-box">
+              <div class="metric-label">Điểm trung bình</div>
+              <div class="metric-value mono" id="metric-avg-score">—</div>
+              <div class="metric-sub" id="metric-attempts-sub">Chưa có lượt nộp bài</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Hub Two-Column Body: Fixed 75-Question Sets + Custom Exam Builder -->
+        <div class="hub-layout">
+          <div class="sets-column">
+            <div class="section-bar">
+              <div>
+                <h2 class="section-heading">Danh sách bộ đề 75 câu</h2>
+                <p class="section-sub" id="sets-mode-desc">
+                  Chia tuần tự từ Câu 1 đến Câu 500 thành 7 đề (mỗi đề đúng 75 câu). Làm trọn 7 đề phủ kín 100% file gốc.
+                </p>
+              </div>
+              <div class="segmented-control" role="tablist" aria-label="Kiểu chia đề">
+                <button class="seg-btn active" type="button" data-setgroup="sequential" onclick="app.switchSetGroup('sequential')">
+                  Theo thứ tự gốc (7 đề)
+                </button>
+                <button class="seg-btn" type="button" data-setgroup="balanced" onclick="app.switchSetGroup('balanced')">
+                  Chuẩn EOS lọc trùng (6 đề)
+                </button>
+              </div>
+            </div>
+
+            <div class="sets-grid" id="exam-sets-grid">
+              <!-- Populated by app.js -->
+            </div>
+          </div>
+
+          <!-- Custom / Random 75-Question Exam Configurator -->
+          <aside class="builder-column">
+            <div class="builder-card">
+              <div class="builder-header">
+                <span class="badge-mono">CUSTOM EXAM</span>
+                <h3 class="builder-title">Tạo đề thi thử ngẫu nhiên</h3>
+                <p class="builder-desc">Rút ngẫu nhiên đề 75 câu chuẩn áp lực phòng thi EOS hoặc tạo đề ôn riêng các câu chưa thuộc.</p>
+              </div>
+
+              <div class="form-group">
+                <label class="form-label" for="custom-q-count">Số lượng câu hỏi</label>
+                <div class="pill-radio-row" id="custom-count-pills">
+                  <button type="button" class="pill-choice active" data-val="75" onclick="app.selectPill('count', 75)">75 câu</button>
+                  <button type="button" class="pill-choice" data-val="60" onclick="app.selectPill('count', 60)">60 câu</button>
+                  <button type="button" class="pill-choice" data-val="50" onclick="app.selectPill('count', 50)">50 câu</button>
+                  <button type="button" class="pill-choice" data-val="100" onclick="app.selectPill('count', 100)">100 câu</button>
+                </div>
+              </div>
+
+              <div class="form-group">
+                <label class="form-label">Thời gian làm bài</label>
+                <div class="pill-radio-row" id="custom-time-pills">
+                  <button type="button" class="pill-choice active" data-val="75" onclick="app.selectPill('time', 75)">75 phút</button>
+                  <button type="button" class="pill-choice" data-val="60" onclick="app.selectPill('time', 60)">60 phút</button>
+                  <button type="button" class="pill-choice" data-val="90" onclick="app.selectPill('time', 90)">90 phút</button>
+                  <button type="button" class="pill-choice" data-val="0" onclick="app.selectPill('time', 0)">Tự do</button>
+                </div>
+              </div>
+
+              <div class="form-group">
+                <label class="form-label" for="custom-pool-select">Nguồn rút câu hỏi</label>
+                <select id="custom-pool-select" class="form-select">
+                  <option value="unique" selected>425 câu độc nhất (Đã lọc câu trùng slide)</option>
+                  <option value="all">Toàn bộ 500 câu hỏi trong file</option>
+                  <option value="unmastered">Ưu tiên câu chưa làm hoặc từng sai</option>
+                  <option value="multi">Chỉ câu nhiều đáp án (51 câu Multi-select)</option>
+                  <option value="mistakes">Chỉ các câu từng làm sai</option>
+                </select>
+              </div>
+
+              <div class="toggle-list">
+                <label class="check-row">
+                  <input type="checkbox" id="opt-shuffle-questions" checked>
+                  <span>Đảo ngẫu nhiên vị trí câu hỏi</span>
+                </label>
+                <label class="check-row">
+                  <input type="checkbox" id="opt-shuffle-choices">
+                  <span>Đảo thứ tự lựa chọn A / B / C / D</span>
+                </label>
+                <label class="check-row">
+                  <input type="checkbox" id="opt-skip-topic-only" checked>
+                  <span>Bỏ qua 4 câu khuyết đề (Slide 187–191)</span>
+                </label>
+                <label class="check-row">
+                  <input type="checkbox" id="opt-instant-feedback">
+                  <span>Chế độ luyện đề (Chấm đáp án ngay từng câu)</span>
+                </label>
+              </div>
+
+              <button type="button" class="btn btn-primary btn-block" onclick="app.startCustomExam()">
+                <span>Bắt đầu làm đề ngay</span>
+                <svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+              </button>
+            </div>
+
+            <!-- Topic Quick-Jump Card -->
+            <div class="topics-mini-card">
+              <div class="topics-mini-title">Ôn nhanh theo phân loại Slide</div>
+              <div class="topics-mini-list" id="hub-topics-list">
+                <!-- Populated by app.js -->
+              </div>
+            </div>
+          </aside>
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         VIEW 2: PHÒNG THI (ACTIVE EXAM TERMINAL)
+         ========================================================= -->
+    <section id="view-exam" class="view-section">
+      <!-- Fixed Exam Header -->
+      <div class="exam-bar">
+        <div class="exam-bar-inner">
+          <div class="exam-bar-left">
+            <button type="button" class="btn btn-ghost btn-sm" onclick="app.exitExamWithSave()" title="Lưu tạm và quay lại danh sách đề">
+              <svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="15 18 9 12 15 6"/></svg>
+              <span>Tạm dừng</span>
+            </button>
+            <span class="brand-code">BDI302c</span>
+            <div class="exam-meta">
+              <span class="exam-title" id="exam-header-title">Đề Thi Số 1</span>
+              <span class="exam-progress-label mono" id="exam-header-progress">Đã làm 0 / 75</span>
+            </div>
+          </div>
+
+          <div class="exam-bar-right">
+            <div class="exam-timer mono" id="exam-timer-box">
+              <svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15 15"/></svg>
+              <span id="exam-timer-text">75:00</span>
+            </div>
+            <button class="icon-btn" type="button" onclick="app.openShortcutsModal()" title="Phím tắt bàn phím (?)">
+              <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><rect x="2" y="6" width="20" height="12" rx="2"/><path d="M6 10h.01M10 10h.01M14 10h.01M18 10h.01M8 14h8"/></svg>
+            </button>
+            <button class="icon-btn" type="button" onclick="app.toggleTheme()" title="Chuyển giao diện Sáng / Tối">
+              <svg class="icon icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+              <svg class="icon icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+            </button>
+            <button type="button" class="btn btn-primary btn-sm" onclick="app.requestSubmitExam()">
+              <span>Nộp bài</span>
+            </button>
+          </div>
+        </div>
+        <div class="exam-thin-progress">
+          <div class="exam-thin-progress-fill" id="exam-thin-bar" style="width:0%"></div>
+        </div>
+      </div>
+
+      <div class="container exam-grid">
+        <!-- Main Question Panel -->
+        <div class="exam-main">
+          <article class="q-card" id="exam-q-card">
+            <div class="q-card-top">
+              <div class="q-badges" id="exam-q-badges"></div>
+              <div class="q-tools">
+                <button type="button" class="tool-chip" id="exam-btn-flag" onclick="app.toggleExamFlag()" title="Đặt cờ xem lại (Phím F)">
+                  <svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><line x1="4" y1="22" x2="4" y2="15"/></svg>
+                  <span>Đặt cờ</span>
+                </button>
+                <button type="button" class="tool-chip" id="exam-btn-star" onclick="app.toggleExamStar()" title="Lưu vào sổ tay (Phím S)">
+                  <svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>
+                  <span>Lưu câu</span>
+                </button>
+                <a class="tool-chip" id="exam-link-slide" href="#" target="_blank" rel="noopener" title="Đối chiếu trên Google Slides gốc">
+                  <svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+                  <span id="exam-slide-label">Slide</span>
+                </a>
+              </div>
+            </div>
+
+            <div class="exam-q-scroll" id="exam-q-scroll">
+              <!-- Question Prompt + Code / Table / Context -->
+              <div class="q-body" id="exam-q-body"></div>
+
+              <!-- Answer Options -->
+              <div class="q-options" id="exam-q-options"></div>
+
+              <!-- Instant feedback container (only active if instant-check practice exam mode is enabled) -->
+              <div id="exam-instant-feedback" hidden></div>
+            </div>
+          </article>
+
+          <div class="exam-nav-footer">
+            <button type="button" class="btn btn-secondary" id="exam-prev-btn" onclick="app.stepExamQuestion(-1)">
+              <svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>
+              <span>Câu trước</span>
+            </button>
+
+            <div class="exam-kbd-hint">
+              Phím tắt: <kbd>1</kbd>–<kbd>8</kbd> chọn đáp án · <kbd>←</kbd><kbd>→</kbd> chuyển câu · <kbd>F</kbd> đặt cờ
+            </div>
+
+            <button type="button" class="btn btn-primary" id="exam-next-btn" onclick="app.stepExamQuestion(1)">
+              <span>Câu tiếp theo</span>
+              <svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+            </button>
+          </div>
+        </div>
+
+        <!-- Right 75-Question Navigator Matrix -->
+        <aside class="exam-sidebar">
+          <div class="palette-panel">
+            <div class="palette-header">
+              <span class="palette-title">Bảng điều hướng</span>
+              <span class="palette-count mono" id="palette-answered-stat">0/75</span>
+            </div>
+
+            <div class="palette-filters">
+              <button type="button" class="p-filter active" data-pfilter="all" onclick="app.setPaletteFilter('all')">Tất cả</button>
+              <button type="button" class="p-filter" data-pfilter="unanswered" onclick="app.setPaletteFilter('unanswered')">Chưa làm</button>
+              <button type="button" class="p-filter" data-pfilter="flagged" onclick="app.setPaletteFilter('flagged')">Đã cắm cờ</button>
+            </div>
+
+            <div class="palette-matrix" id="exam-palette-matrix"></div>
+
+            <div class="palette-legend">
+              <span class="legend-item"><i class="dot dot-answered"></i>Đã chọn</span>
+              <span class="legend-item"><i class="dot dot-flagged"></i>Cắm cờ</span>
+              <span class="legend-item"><i class="dot dot-empty"></i>Chưa làm</span>
+            </div>
+
+            <button type="button" class="btn btn-secondary btn-block btn-sm" onclick="app.jumpNextUnanswered()">
+              Chuyển tới câu chưa làm tiếp theo
+            </button>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         VIEW 3: KẾT QUẢ & CHỮA BÀI CHI TIẾT (EXAM RESULT)
+         ========================================================= -->
+    <section id="view-result" class="view-section">
+      <div class="container">
+        <div id="result-hero-container"></div>
+
+        <div class="review-toolbar">
+          <div class="segmented-control" id="result-filter-tabs">
+            <button type="button" class="seg-btn active" data-rfilter="all" onclick="app.setResultFilter('all')">Tất cả</button>
+            <button type="button" class="seg-btn" data-rfilter="wrong" onclick="app.setResultFilter('wrong')">Làm sai</button>
+            <button type="button" class="seg-btn" data-rfilter="unanswered" onclick="app.setResultFilter('unanswered')">Bỏ trống</button>
+            <button type="button" class="seg-btn" data-rfilter="correct" onclick="app.setResultFilter('correct')">Làm đúng</button>
+            <button type="button" class="seg-btn" data-rfilter="flagged" onclick="app.setResultFilter('flagged')">Đã cắm cờ</button>
+          </div>
+
+          <div class="review-actions" id="result-extra-actions"></div>
+        </div>
+
+        <div class="review-list" id="result-review-list"></div>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         VIEW 4: ÔN TẬP & TRA CỨU (STUDY & FLASHCARD STUDIO)
+         ========================================================= -->
+    <section id="view-study" class="view-section">
+      <div class="container">
+        <div class="study-header">
+          <div>
+            <div class="eyebrow">CHẾ ĐỘ ÔN TẬP CHỦ ĐỘNG & TRA CỨU</div>
+            <h1 class="page-title">Ngân hàng ôn tập BDI302c</h1>
+          </div>
+          <div class="segmented-control" aria-label="Chế độ hiển thị ôn tập">
+            <button type="button" class="seg-btn active" data-smode="interactive" onclick="app.setStudyMode('interactive')">
+              Tự luyện (Ẩn đáp án)
+            </button>
+            <button type="button" class="seg-btn" data-smode="reader" onclick="app.setStudyMode('reader')">
+              Đọc đáp án nhanh
+            </button>
+            <button type="button" class="seg-btn" data-smode="flashcard" onclick="app.setStudyMode('flashcard')">
+              Flashcard từng câu
+            </button>
+          </div>
+        </div>
+
+        <!-- Filter Control Bar -->
+        <div class="filter-bar">
+          <div class="search-box">
+            <svg class="icon-sm search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+            <input type="search" id="study-search" placeholder="Tìm từ khóa (Spark, Hadoop, Redis, Gini...), #câu hoặc số Slide..." oninput="app.onStudyFilterChange()">
+          </div>
+
+          <select id="study-set-filter" class="form-select" onchange="app.onStudyFilterChange()">
+            <option value="all">Phạm vi: Toàn bộ 500 câu</option>
+            <option value="unique">Phạm vi: 425 câu gốc (Lọc bỏ câu trùng)</option>
+            <optgroup label="Theo Bộ Đề 75 Câu (Thứ tự gốc)">
+              <option value="seq-1">Đề 01 (Câu 001 – 075)</option>
+              <option value="seq-2">Đề 02 (Câu 076 – 150)</option>
+              <option value="seq-3">Đề 03 (Câu 151 – 225)</option>
+              <option value="seq-4">Đề 04 (Câu 226 – 300)</option>
+              <option value="seq-5">Đề 05 (Câu 301 – 375)</option>
+              <option value="seq-6">Đề 06 (Câu 376 – 450)</option>
+              <option value="seq-7">Đề 07 (Câu 451 – 500 + 25 câu trọng tâm)</option>
+            </optgroup>
+            <optgroup label="Theo Đề Chuẩn EOS 75 Câu (Lọc trùng)">
+              <option value="bal-1">Đề EOS 01 (75 câu cân bằng)</option>
+              <option value="bal-2">Đề EOS 02 (75 câu cân bằng)</option>
+              <option value="bal-3">Đề EOS 03 (75 câu cân bằng)</option>
+              <option value="bal-4">Đề EOS 04 (75 câu cân bằng)</option>
+              <option value="bal-5">Đề EOS 05 (75 câu cân bằng)</option>
+              <option value="bal-6">Đề EOS 06 (75 câu cân bằng)</option>
+            </optgroup>
+          </select>
+
+          <select id="study-section-filter" class="form-select" onchange="app.onStudyFilterChange()">
+            <option value="all">Chuyên đề: Tất cả dạng câu</option>
+            <!-- Populated dynamically -->
+          </select>
+
+          <select id="study-special-filter" class="form-select" onchange="app.onStudyFilterChange()">
+            <option value="all">Bộ lọc đặc biệt: Tất cả</option>
+            <option value="multi">Chỉ câu nhiều đáp án (Multi-select)</option>
+            <option value="unmastered">Câu chưa thuộc / Chưa làm đúng</option>
+            <option value="conflicts">Câu xung đột đáp án & Lưu ý Slide (12)</option>
+            <option value="duplicates">Các cặp câu trùng Slide</option>
+          </select>
+        </div>
+
+        <div class="study-status-row">
+          <div class="study-count-text" id="study-result-summary">Hiển thị 500 câu hỏi</div>
+          <div class="study-quick-btns">
+            <button type="button" class="btn btn-secondary btn-sm" onclick="app.startExamFromCurrentStudyFilter()">
+              Thi thử với danh sách đang lọc
+            </button>
+            <button type="button" class="btn btn-ghost btn-sm" onclick="app.resetStudySelections()">
+              Làm mới lựa chọn nháp
+            </button>
+          </div>
+        </div>
+
+        <!-- Study Content Container (List mode OR Flashcard mode) -->
+        <div id="study-content-area"></div>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         VIEW 5: SỔ TAY CÂU SAI & ĐÃ LƯU (NOTEBOOK)
+         ========================================================= -->
+    <section id="view-notebook" class="view-section">
+      <div class="container">
+        <div class="study-header">
+          <div>
+            <div class="eyebrow">KHẮC PHỤC LỖ HỔNG KIẾN THỨC</div>
+            <h1 class="page-title">Câu hỏi từng làm sai & Đã đánh dấu</h1>
+          </div>
+          <div class="notebook-top-actions" id="notebook-actions"></div>
+        </div>
+
+        <div class="segmented-control" style="margin-bottom:1.25rem;" id="notebook-tabs">
+          <button type="button" class="seg-btn active" data-ntab="mistakes" onclick="app.setNotebookTab('mistakes')">
+            Câu từng làm sai (<span id="nb-mistakes-count">0</span>)
+          </button>
+          <button type="button" class="seg-btn" data-ntab="saved" onclick="app.setNotebookTab('saved')">
+            Câu đã lưu sổ tay (<span id="nb-saved-count">0</span>)
+          </button>
+        </div>
+
+        <div id="notebook-list-area"></div>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         VIEW 6: LỊCH SỬ THI (EXAM HISTORY)
+         ========================================================= -->
+    <section id="view-history" class="view-section">
+      <div class="container">
+        <div class="study-header">
+          <div>
+            <div class="eyebrow">THEO DÕI TIẾN ĐỘ LUYỆN ĐỀ</div>
+            <h1 class="page-title">Lịch sử các lần thi thử</h1>
+          </div>
+          <div style="display:flex; gap:0.5rem; flex-wrap:wrap;">
+            <button type="button" class="btn btn-ghost btn-sm" onclick="app.clearHistoryPrompt()">
+              Xoá lịch sử thi
+            </button>
+            <button type="button" class="btn btn-ghost btn-sm text-danger" onclick="app.resetAllProgressPrompt()">
+              Đặt lại toàn bộ tiến độ
+            </button>
+          </div>
+        </div>
+
+        <div id="history-content-area"></div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- MODAL: CONFIRMATION / SHORTCUTS -->
+  <div class="modal-overlay" id="app-modal" hidden onclick="app.closeModal(event)">
+    <div class="modal-dialog" role="dialog" aria-modal="true" onclick="event.stopPropagation()">
+      <div class="modal-header">
+        <h3 class="modal-title" id="modal-title">Thông báo</h3>
+        <button type="button" class="icon-btn" onclick="app.closeModal()" aria-label="Đóng">
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+      <div class="modal-body" id="modal-body"></div>
+      <div class="modal-footer" id="modal-footer"></div>
+    </div>
+  </div>
+
+  <script src="questions_data.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

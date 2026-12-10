@@ -101,6 +101,7 @@ export default function Mas202Page() {
           <Link href="/">ADY201m</Link>
           <Link className="is-active" href="/mas202" aria-current="page">MAS202</Link>
           <Link href="/ssg105">SSG105</Link>
+          <a href="/bdi302c/">BDI302c</a>
         </div>
         <div>
           <strong>MAS202 Concept Lab</strong>

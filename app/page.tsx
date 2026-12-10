@@ -609,6 +609,7 @@ export default function Home() {
             <Link className="is-active" href="/" aria-current="page">ADY201m</Link>
             <Link href="/mas202">MAS202</Link>
             <Link href="/ssg105">SSG105</Link>
+            <a href="/bdi302c/">BDI302c</a>
           </div>
           <div className="nav-links">
             <a href="#de-thi">Đề thi</a>

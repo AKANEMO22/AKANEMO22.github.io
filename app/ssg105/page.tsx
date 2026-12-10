@@ -199,6 +199,7 @@ export default function Ssg105Page() {
             <Link href="/">ADY201m</Link>
             <Link href="/mas202">MAS202</Link>
             <Link className="is-active" href="/ssg105" aria-current="page">SSG105</Link>
+            <a href="/bdi302c/">BDI302c</a>
           </div>
         </nav>
 
