@@ -3751,24 +3751,34 @@
         },
         {
           "key": "B",
-          "text": "Media"
+          "text": "Follower Count"
         },
         {
           "key": "C",
+          "text": "Media"
+        },
+        {
+          "key": "D",
+          "text": "Relational Foreign Key"
+        },
+        {
+          "key": "E",
           "text": "Hashtag"
         }
       ],
       "answer": [
         "A",
-        "B",
-        "C"
+        "C",
+        "E"
       ],
       "answerCount": 3,
-      "answerRaw": "ABC",
+      "answerRaw": "ACE",
       "isMulti": true,
       "isDuplicate": false,
       "duplicateSlides": [],
-      "notes": [],
+      "notes": [
+        "Slide 73 gốc chỉ ghi 3 lựa chọn và cả 3 đều đúng (User, Media, Hashtag); hệ thống đã chèn thêm 2 phương án nhiễu (Follower Count là thuộc tính số của nút, không phải loại nút; Relational Foreign Key thuộc CSDL quan hệ) để luyện thi không bị lộ đáp án."
+      ],
       "conflict": null,
       "context": null,
       "id": 56
@@ -3804,20 +3814,30 @@
         },
         {
           "key": "C",
+          "text": "recover encrypted passwords of inactive accounts"
+        },
+        {
+          "key": "D",
           "text": "find interacting groups of users"
+        },
+        {
+          "key": "E",
+          "text": "enforce ACID transaction locks across relational tables"
         }
       ],
       "answer": [
         "A",
         "B",
-        "C"
+        "D"
       ],
       "answerCount": 3,
-      "answerRaw": "ABC",
+      "answerRaw": "ABD",
       "isMulti": true,
       "isDuplicate": false,
       "duplicateSlides": [],
-      "notes": [],
+      "notes": [
+        "Slide 74 gốc chỉ ghi 3 lựa chọn và cả 3 đều đúng; hệ thống đã bổ sung 2 phương án nhiễu sai để tránh lộ đáp án khi làm đề."
+      ],
       "conflict": null,
       "context": null,
       "id": 57
@@ -3851,26 +3871,31 @@
         },
         {
           "key": "B",
-          "text": "Exclusion of nodes and/or edges"
+          "text": "Directionality"
         },
         {
           "key": "C",
-          "text": "Directionality"
+          "text": "Exclusion of nodes and/or edges"
+        },
+        {
+          "key": "D",
+          "text": "Schema normalization of vertex tables"
         }
       ],
       "answer": [
         "A",
-        "B"
+        "C"
       ],
       "answerCount": 2,
-      "answerRaw": "AB",
+      "answerRaw": "AC",
       "isMulti": true,
       "isDuplicate": false,
       "duplicateSlides": [
         84
       ],
       "notes": [
-        "Câu hỏi xuất hiện 2 lần trong bộ slide gốc (Slides: 75, 84) — đã gộp sạch bản trùng."
+        "Câu hỏi xuất hiện 2 lần trong bộ slide gốc (Slides: 75, 84) — đã gộp sạch bản trùng.",
+        "Slide 75/84 gốc chỉ có 3 lựa chọn (chọn 2); hệ thống đã bổ sung thêm 1 phương án nhiễu thành chuẩn 4 lựa chọn A–D."
       ],
       "conflict": null,
       "context": null,
@@ -3899,27 +3924,33 @@
       "options": [
         {
           "key": "A",
-          "text": "Avoid roads under construction"
+          "text": "Include son's school"
         },
         {
           "key": "B",
-          "text": "Avoid highways"
+          "text": "Avoid roads under construction"
         },
         {
           "key": "C",
-          "text": "Include son's school"
+          "text": "Start at exact home coordinates"
+        },
+        {
+          "key": "D",
+          "text": "Avoid highways"
         }
       ],
       "answer": [
-        "A",
-        "B"
+        "B",
+        "D"
       ],
       "answerCount": 2,
-      "answerRaw": "AB",
+      "answerRaw": "BD",
       "isMulti": true,
       "isDuplicate": false,
       "duplicateSlides": [],
-      "notes": [],
+      "notes": [
+        "Slide 76 gốc chỉ có 3 lựa chọn (chọn 2 ràng buộc ưu tiên mềm / preference constraints); hệ thống đã bổ sung thêm 1 phương án nhiễu (ràng buộc điểm xuất phát cứng) thành chuẩn 4 lựa chọn A–D."
+      ],
       "conflict": null,
       "context": null,
       "id": 59
@@ -3951,23 +3982,29 @@
         },
         {
           "key": "B",
-          "text": "Splitting the task into 2 independent shortest path problems"
+          "text": "Changing the weights on the edges of the graph and/or subgraphs"
         },
         {
           "key": "C",
-          "text": "Changing the weights on the edges of the graph and/or subgraphs"
+          "text": "Splitting the task into 2 independent shortest path problems"
+        },
+        {
+          "key": "D",
+          "text": "Converting all directed edges into undirected self-loops"
         }
       ],
       "answer": [
         "A",
-        "B"
+        "C"
       ],
       "answerCount": 2,
-      "answerRaw": "AB",
+      "answerRaw": "AC",
       "isMulti": true,
       "isDuplicate": false,
       "duplicateSlides": [],
-      "notes": [],
+      "notes": [
+        "Slide 77 gốc chỉ có 3 lựa chọn (chọn 2); hệ thống đã bổ sung thêm 1 phương án nhiễu thành chuẩn 4 lựa chọn A–D."
+      ],
       "conflict": null,
       "context": null,
       "id": 60
@@ -4063,32 +4100,41 @@
         },
         {
           "key": "B",
-          "text": "This step was needed to create unique keys between the country and the metropolis datasets."
+          "text": "Adding 100L is required by Spark GraphX syntax because VertexId values are not allowed to be smaller than 100."
         },
         {
           "key": "C",
+          "text": "This step was needed to create unique keys between the country and the metropolis datasets."
+        },
+        {
+          "key": "D",
           "text": "Another option would be to add 500 to the country keys."
+        },
+        {
+          "key": "E",
+          "text": "This step skips the first 100 comment lines in country.csv before building the RDD."
         }
       ],
       "answer": [
         "A",
-        "B",
-        "C"
+        "C",
+        "D"
       ],
       "answerCount": 3,
-      "answerRaw": "ABC",
+      "answerRaw": "ACD",
       "isMulti": true,
       "isDuplicate": false,
       "duplicateSlides": [
         369
       ],
       "notes": [
-        "Câu hỏi xuất hiện 2 lần trong bộ slide gốc (Slides: 79, 369) — đã gộp sạch bản trùng."
+        "Câu hỏi xuất hiện 2 lần trong bộ slide gốc (Slides: 79, 369) — đã gộp sạch bản trùng.",
+        "Slide 79 gốc chỉ có 3 lựa chọn và cả 3 đều đúng; hệ thống đã bổ sung 2 phương án nhiễu sai về GraphX VertexId và bộ lọc dòng để tránh lộ đáp án."
       ],
       "conflict": {
         "group": "spark_country_offset",
         "title": "Lưu ý xung đột đáp án trong Slide gốc (Slide 79 vs Slide 369)",
-        "detail": "Câu hỏi '100L + row(0).toInt' xuất hiện ở 2 slide: Slide 79 (chọn nhiều đáp án: ABC — đúng chuẩn quiz gốc Coursera UCSD) và Slide 369 (chỉ ghi đáp án đơn: B). Nếu vào thi gặp ô vuông (checkbox) hãy chọn đủ A, B, C; nếu gặp ô tròn (1 đáp án) hãy chọn B."
+        "detail": "Câu hỏi '100L + row(0).toInt' xuất hiện ở 2 slide: Slide 79 chọn cả 3 ý đúng (cộng 100 vào metropolis, tạo khóa duy nhất giữa 2 tập dữ liệu, hoặc cộng 500 vào country — đúng chuẩn quiz gốc Coursera UCSD), còn Slide 369 chỉ chọn 1 ý ('This step was needed to create unique keys...'). Đi thi nếu gặp ô vuông (checkbox) hãy chọn đủ 3 ý đúng này; nếu gặp ô tròn (radio 1 đáp án) hãy chọn ý tạo unique keys."
       },
       "context": null,
       "id": 62
