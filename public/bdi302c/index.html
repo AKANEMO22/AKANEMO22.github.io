@@ -19,7 +19,7 @@
         <span class="brand-divider"></span>
         <span class="brand-text">
           <span class="brand-name">Big Data Integration</span>
-          <span class="brand-meta">Semester 5 · 500 câu · 75 câu/đề</span>
+          <span class="brand-meta">Semester 5 · 387 câu chuẩn · 6 đề × 75 câu</span>
         </span>
       </button>
 
@@ -44,9 +44,9 @@
       </nav>
 
       <div class="topbar-actions">
-        <div class="mastery-pill" title="Số câu đã trả lời đúng ít nhất 1 lần trên tổng 500 câu">
+        <div class="mastery-pill" title="Số câu đã trả lời đúng ít nhất 1 lần">
           <span class="mastery-dot"></span>
-          <span id="header-mastery-text">0 / 500 đã nắm</span>
+          <span id="header-mastery-text">0 / 387 đã nắm</span>
         </div>
         <button class="icon-btn" type="button" onclick="app.openShortcutsModal()" title="Phím tắt bàn phím (?)">
           <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><rect x="2" y="6" width="20" height="12" rx="2"/><path d="M6 10h.01M10 10h.01M14 10h.01M18 10h.01M8 14h8"/></svg>
@@ -73,10 +73,10 @@
         <!-- Editorial Header & Metrics -->
         <div class="hub-header">
           <div class="hub-intro">
-            <div class="eyebrow">NGÂN HÀNG CÂU HỎI CHÍNH THỨC · SLIDE 1–515</div>
+            <div class="eyebrow">NGÂN HÀNG ĐÃ LỌC SẠCH TRÙNG LẶP · PHÂN BỔ ĐỒNG ĐỀU</div>
             <h1 class="page-title">Hệ thống chia đề thi & ôn tập BDI302c</h1>
             <p class="page-desc">
-              Toàn bộ <strong>500 câu hỏi</strong> từ bộ slide gốc được chuẩn hóa đáp án và chia thành các bộ đề cố định <strong>75 câu / đề</strong>. Hỗ trợ cả câu hỏi một đáp án, câu hỏi nhiều lựa chọn (checkbox), bảng dữ liệu và truy vấn SQL / MongoDB / Spark.
+              Từ 500 slide gốc đã quét đối chiếu, loại bỏ triệt để <strong>109 bản trùng & lỗi OCR</strong> còn <strong>387 câu chuẩn độc nhất</strong>, chia đều thành <strong>6 bộ đề × 75 câu</strong>. Mỗi đề đều có tỷ lệ giống hệt nhau: <strong>7 câu nhiều đáp án</strong>, <strong>12 câu số liệu/code</strong>, <strong>5 câu phủ định</strong>, <strong>16 câu ngắn</strong>, <strong>10 câu trung bình</strong> và <strong>19 câu tình huống dài</strong>.
             </p>
             <div class="resource-links">
               <a class="text-link" href="https://akanemo22.github.io/">
@@ -94,21 +94,21 @@
               </a>
               <span class="dot-sep">·</span>
               <button class="text-link-btn" type="button" onclick="app.openStudyWithFilter({ special: 'conflicts' })">
-                <span>Xem 12 câu xung đột & lưu ý đặc biệt trong slide</span>
+                <span>Xem các câu xung đột & lưu ý đặc biệt trong slide</span>
               </button>
             </div>
           </div>
 
           <div class="metrics-grid">
             <div class="metric-box">
-              <div class="metric-label">Tổng câu hỏi</div>
-              <div class="metric-value mono">500</div>
-              <div class="metric-sub">425 câu độc nhất · 75 câu lặp</div>
+              <div class="metric-label">Ngân hàng chuẩn</div>
+              <div class="metric-value mono">387</div>
+              <div class="metric-sub">Đã gộp sạch 109 câu trùng từ 500 slide</div>
             </div>
             <div class="metric-box">
-              <div class="metric-label">Quy chuẩn mỗi đề</div>
-              <div class="metric-value mono">75 <span class="metric-unit">câu</span></div>
-              <div class="metric-sub">7 đề theo thứ tự · 6 đề lọc trùng</div>
+              <div class="metric-label">Cấu trúc 6 bộ đề</div>
+              <div class="metric-value mono">75 <span class="metric-unit">câu/đề</span></div>
+              <div class="metric-sub">Mỗi đề đúng 7 câu nhiều đáp án · đủ 9 dạng</div>
             </div>
             <div class="metric-box">
               <div class="metric-label">Tiến độ đã nắm</div>
@@ -128,18 +128,10 @@
           <div class="sets-column">
             <div class="section-bar">
               <div>
-                <h2 class="section-heading">Danh sách bộ đề 75 câu</h2>
+                <h2 class="section-heading">Danh sách 6 bộ đề cân bằng (75 câu / đề)</h2>
                 <p class="section-sub" id="sets-mode-desc">
-                  Chia tuần tự từ Câu 1 đến Câu 500 thành 7 đề (mỗi đề đúng 75 câu). Làm trọn 7 đề phủ kín 100% file gốc.
+                  Không trùng câu trong đề · Rải đều câu nhiều đáp án, truy vấn code, phủ định và tình huống từ câu 01 đến 75. Làm hết 6 đề quét trọn 100% ngân hàng.
                 </p>
-              </div>
-              <div class="segmented-control" role="tablist" aria-label="Kiểu chia đề">
-                <button class="seg-btn active" type="button" data-setgroup="sequential" onclick="app.switchSetGroup('sequential')">
-                  Theo thứ tự gốc (7 đề)
-                </button>
-                <button class="seg-btn" type="button" data-setgroup="balanced" onclick="app.switchSetGroup('balanced')">
-                  Chuẩn EOS lọc trùng (6 đề)
-                </button>
               </div>
             </div>
 
@@ -180,10 +172,11 @@
               <div class="form-group">
                 <label class="form-label" for="custom-pool-select">Nguồn rút câu hỏi</label>
                 <select id="custom-pool-select" class="form-select">
-                  <option value="unique" selected>425 câu độc nhất (Đã lọc câu trùng slide)</option>
-                  <option value="all">Toàn bộ 500 câu hỏi trong file</option>
-                  <option value="unmastered">Ưu tiên câu chưa làm hoặc từng sai</option>
-                  <option value="multi">Chỉ câu nhiều đáp án (51 câu Multi-select)</option>
+                  <option value="balanced" selected>Phân bổ chuẩn tỷ lệ 9 chuyên đề (7 câu nhiều đáp án)</option>
+                  <option value="unique">Ngẫu nhiên từ 387 câu chuẩn đã lọc trùng</option>
+                  <option value="highfreq">Chỉ các câu xuất hiện ≥ 2 lần trong slide gốc</option>
+                  <option value="unmastered">Ưu tiên câu chưa thuộc hoặc từng sai</option>
+                  <option value="multi">Chuyên luyện câu nhiều đáp án (38 câu gốc)</option>
                   <option value="mistakes">Chỉ các câu từng làm sai</option>
                 </select>
               </div>
@@ -401,38 +394,29 @@
           </div>
 
           <select id="study-set-filter" class="form-select" onchange="app.onStudyFilterChange()">
-            <option value="all">Phạm vi: Toàn bộ 500 câu</option>
-            <option value="unique">Phạm vi: 425 câu gốc (Lọc bỏ câu trùng)</option>
-            <optgroup label="Theo Bộ Đề 75 Câu (Thứ tự gốc)">
-              <option value="seq-1">Đề 01 (Câu 001 – 075)</option>
-              <option value="seq-2">Đề 02 (Câu 076 – 150)</option>
-              <option value="seq-3">Đề 03 (Câu 151 – 225)</option>
-              <option value="seq-4">Đề 04 (Câu 226 – 300)</option>
-              <option value="seq-5">Đề 05 (Câu 301 – 375)</option>
-              <option value="seq-6">Đề 06 (Câu 376 – 450)</option>
-              <option value="seq-7">Đề 07 (Câu 451 – 500 + 25 câu trọng tâm)</option>
-            </optgroup>
-            <optgroup label="Theo Đề Chuẩn EOS 75 Câu (Lọc trùng)">
-              <option value="bal-1">Đề EOS 01 (75 câu cân bằng)</option>
-              <option value="bal-2">Đề EOS 02 (75 câu cân bằng)</option>
-              <option value="bal-3">Đề EOS 03 (75 câu cân bằng)</option>
-              <option value="bal-4">Đề EOS 04 (75 câu cân bằng)</option>
-              <option value="bal-5">Đề EOS 05 (75 câu cân bằng)</option>
-              <option value="bal-6">Đề EOS 06 (75 câu cân bằng)</option>
+            <option value="verbatim" selected>Phạm vi: 387 câu chuẩn đã lọc trùng</option>
+            <option value="all">Phạm vi: Tất cả 391 mục (Kèm 4 slide chủ đề 187–191)</option>
+            <optgroup label="Theo Bộ Đề Cân Bằng (75 câu / đề)">
+              <option value="de-1">Đề 01 (75 câu cân bằng)</option>
+              <option value="de-2">Đề 02 (75 câu cân bằng)</option>
+              <option value="de-3">Đề 03 (75 câu cân bằng)</option>
+              <option value="de-4">Đề 04 (75 câu cân bằng)</option>
+              <option value="de-5">Đề 05 (75 câu cân bằng)</option>
+              <option value="de-6">Đề 06 (75 câu cân bằng)</option>
             </optgroup>
           </select>
 
           <select id="study-section-filter" class="form-select" onchange="app.onStudyFilterChange()">
-            <option value="all">Chuyên đề: Tất cả dạng câu</option>
+            <option value="all">Chuyên đề: Tất cả 9 dạng câu</option>
             <!-- Populated dynamically -->
           </select>
 
           <select id="study-special-filter" class="form-select" onchange="app.onStudyFilterChange()">
             <option value="all">Bộ lọc đặc biệt: Tất cả</option>
-            <option value="multi">Chỉ câu nhiều đáp án (Multi-select)</option>
+            <option value="multi">Chỉ câu nhiều đáp án (38 câu gốc)</option>
+            <option value="highfreq">Câu tần suất cao (Lặp ≥ 2 lần trong slide)</option>
             <option value="unmastered">Câu chưa thuộc / Chưa làm đúng</option>
-            <option value="conflicts">Câu xung đột đáp án & Lưu ý Slide (12)</option>
-            <option value="duplicates">Các cặp câu trùng Slide</option>
+            <option value="conflicts">Câu xung đột đáp án & Lưu ý Slide</option>
           </select>
         </div>
 

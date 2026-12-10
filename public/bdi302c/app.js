@@ -8,12 +8,12 @@
 
   const STORAGE_KEYS = {
     theme: "bdi302c_v1_theme",
-    saved: "bdi302c_v1_saved",
-    mastered: "bdi302c_v1_mastered",
-    mistakes: "bdi302c_v1_mistakes",
-    setBest: "bdi302c_v1_set_best",
-    history: "bdi302c_v1_history",
-    activeExam: "bdi302c_v1_active_exam",
+    saved: "bdi302c_v2_saved",
+    mastered: "bdi302c_v2_mastered",
+    mistakes: "bdi302c_v2_mistakes",
+    setBest: "bdi302c_v2_set_best",
+    history: "bdi302c_v2_history",
+    activeExam: "bdi302c_v2_active_exam",
   };
 
   const LETTERS = ["A", "B", "C", "D", "E", "F", "G", "H"];
@@ -163,9 +163,8 @@
     data.questions.forEach((q) => state.qMap.set(q.id, q));
 
     state.setMap.clear();
-    [...data.examSets.sequential, ...data.examSets.balanced].forEach((s) => {
-      state.setMap.set(s.id, s);
-    });
+    const setsList = Array.isArray(data.examSets) ? data.examSets : [...(data.examSets.balanced || [])];
+    setsList.forEach((s) => state.setMap.set(s.id, s));
   }
 
   function populateStaticControls() {
@@ -213,9 +212,9 @@
 
   function refreshGlobalBadges() {
     if (!state.data) return;
-    const total = state.data.course.totalQuestions;
+    const total = state.data.course.verbatimQuestions || state.data.course.totalQuestions;
     const masteredCount = Object.keys(state.masteredMap).length;
-    const pct = Math.round((masteredCount / total) * 100);
+    const pct = Math.min(100, Math.round((masteredCount / total) * 100));
 
     const headerMastery = document.getElementById("header-mastery-text");
     if (headerMastery) headerMastery.textContent = `${masteredCount} / ${total} đã nắm`;
@@ -342,13 +341,14 @@
     const grid = document.getElementById("exam-sets-grid");
     if (!grid || !state.data) return;
 
-    const sets = state.data.examSets[state.setGroup] || [];
+    const sets = Array.isArray(state.data.examSets) ? state.data.examSets : [];
     grid.innerHTML = sets
       .map((s) => {
         const qList = s.questionIds.map((id) => state.qMap.get(id)).filter(Boolean);
         const total = qList.length;
         const multiCount = qList.filter((q) => q.isMulti).length;
-        const singleCount = total - multiCount;
+        const numCount = qList.filter((q) => q.sectionId === "numerical").length;
+        const negCount = qList.filter((q) => q.sectionId === "negative").length;
         const masteredInSet = qList.filter((q) => state.masteredMap[q.id]).length;
         const masteredPct = Math.round((masteredInSet / total) * 100);
 
@@ -356,13 +356,6 @@
         const scoreHtml = best
           ? `<span class="set-score-pill">Cao nhất: ${best.score10.toFixed(2)}/10 (${best.correct}/${best.total})</span>`
           : `<span class="set-score-pill unattempted">75 phút · Chưa thi</span>`;
-
-        const extraCoreBtn =
-          s.id === "seq-7"
-            ? `<button type="button" class="set-extra-link" onclick="app.startSet7TailOnly()">
-                 Hoặc chỉ thi riêng 50 câu cuối (Câu 451 – 500 · 50 phút)
-               </button>`
-            : "";
 
         return `
           <div class="set-card">
@@ -375,8 +368,9 @@
               <p class="set-subtitle">${escapeHtml(s.subtitle)}</p>
               <div class="set-tags">
                 <span class="mini-tag mono">${total} câu</span>
-                <span class="mini-tag">${singleCount} câu 1 đáp án</span>
-                <span class="mini-tag">${multiCount} câu nhiều đáp án</span>
+                <span class="mini-tag">${multiCount} nhiều đáp án</span>
+                <span class="mini-tag">${numCount} số liệu/code</span>
+                <span class="mini-tag">${negCount} phủ định</span>
               </div>
               <div class="set-progress-wrap">
                 <div class="set-progress-meta">
@@ -397,7 +391,6 @@
                 Ôn tập đề này
               </button>
             </div>
-            ${extraCoreBtn}
           </div>
         `;
       })
@@ -453,6 +446,39 @@
     });
   }
 
+  function buildProportionalSample(pool, desiredCount) {
+    if (pool.length <= desiredCount) return shuffleArray(pool);
+    const byCat = {};
+    pool.forEach((q) => {
+      const k = q.isMulti ? "multi_select" : q.sectionId;
+      (byCat[k] = byCat[k] || []).push(q);
+    });
+    Object.keys(byCat).forEach((k) => {
+      byCat[k] = shuffleArray(byCat[k]);
+    });
+    const total = pool.length;
+    const picked = [];
+    const cats = Object.keys(byCat);
+    const quotas = {};
+    cats.forEach((c) => {
+      quotas[c] = Math.floor((byCat[c].length * desiredCount) / total);
+    });
+    let rem = desiredCount - Object.values(quotas).reduce((a, b) => a + b, 0);
+    cats
+      .slice()
+      .sort((a, b) => (byCat[b].length * desiredCount) / total - quotas[b] - ((byCat[a].length * desiredCount) / total - quotas[a]))
+      .forEach((c) => {
+        if (rem > 0 && quotas[c] < byCat[c].length) {
+          quotas[c]++;
+          rem--;
+        }
+      });
+    cats.forEach((c) => {
+      picked.push(...byCat[c].slice(0, quotas[c]));
+    });
+    return shuffleArray(picked);
+  }
+
   function startCustomExam() {
     const poolType = document.getElementById("custom-pool-select").value;
     const shuffleQuestions = document.getElementById("opt-shuffle-questions").checked;
@@ -465,35 +491,41 @@
       candidates = candidates.filter((q) => q.format !== "topic_key");
     }
 
-    if (poolType === "unique") {
-      candidates = candidates.filter((q) => !q.isDuplicate);
+    const desiredCount = Math.min(state.customConfig.count, candidates.length);
+    let selectedQuestions = [];
+
+    if (poolType === "balanced") {
+      selectedQuestions = buildProportionalSample(candidates, desiredCount);
+    } else if (poolType === "highfreq") {
+      const hf = candidates.filter((q) => (q.frequency || 1) > 1);
+      selectedQuestions = shuffleArray(hf).slice(0, Math.min(state.customConfig.count, hf.length));
     } else if (poolType === "multi") {
-      candidates = candidates.filter((q) => q.isMulti);
+      const mp = candidates.filter((q) => q.isMulti);
+      selectedQuestions = shuffleArray(mp).slice(0, Math.min(state.customConfig.count, mp.length));
     } else if (poolType === "mistakes") {
-      candidates = candidates.filter((q) => (state.mistakesMap[q.id] || 0) > 0);
-      if (candidates.length === 0) {
+      const mk = candidates.filter((q) => (state.mistakesMap[q.id] || 0) > 0);
+      if (mk.length === 0) {
         showNoticeModal("Chưa có câu làm sai", "Bạn chưa có câu hỏi nào làm sai trong sổ tay. Hãy thử làm một bộ đề 75 câu trước!");
         return;
       }
+      selectedQuestions = shuffleArray(mk).slice(0, Math.min(state.customConfig.count, mk.length));
     } else if (poolType === "unmastered") {
-      const unmastered = candidates.filter((q) => !state.masteredMap[q.id] && !q.isDuplicate);
-      const rest = candidates.filter((q) => state.masteredMap[q.id] && !q.isDuplicate);
-      candidates = [...shuffleArray(unmastered), ...shuffleArray(rest)];
+      const unmastered = candidates.filter((q) => !state.masteredMap[q.id]);
+      const rest = candidates.filter((q) => state.masteredMap[q.id]);
+      selectedQuestions = [...shuffleArray(unmastered), ...shuffleArray(rest)].slice(0, desiredCount);
+    } else {
+      selectedQuestions = shuffleArray(candidates).slice(0, desiredCount);
     }
 
-    if (poolType !== "unmastered") {
-      candidates = shuffleArray(candidates);
-    }
-
-    const desiredCount = Math.min(state.customConfig.count, candidates.length);
-    let pickedIds = candidates.slice(0, desiredCount).map((q) => q.id);
+    let pickedIds = selectedQuestions.map((q) => q.id);
     if (!shuffleQuestions) {
       pickedIds.sort((a, b) => a - b);
     }
 
     const poolLabels = {
-      unique: "Đề Ngẫu Nhiên Lọc Trùng",
-      all: "Đề Ngẫu Nhiên Toàn Hàng",
+      balanced: "Đề Cân Bằng 9 Chuyên Đề",
+      unique: "Đề Ngẫu Nhiên Đã Lọc Trùng",
+      highfreq: "Đề Câu Tần Suất Cao Trong Slide",
       unmastered: "Đề Ưu Tiên Câu Chưa Thuộc",
       multi: "Đề Chuyên Luyện Nhiều Đáp Án",
       mistakes: "Đề Khắc Phục Câu Hay Sai",
@@ -673,6 +705,13 @@
     document.getElementById("exam-thin-bar").style.width = `${pct}%`;
   }
 
+  function formatSlideBadgeText(q) {
+    if (q.slides && q.slides.length > 1) {
+      return `Slides ${q.slides.join(", ")}`;
+    }
+    return `Slide ${q.slide}`;
+  }
+
   function renderMultiBadgeHtml(q, selectedCount, staticOnly) {
     if (!q.isMulti) return "";
     const req = q.answer.length;
@@ -758,7 +797,7 @@
     const badgesEl = document.getElementById("exam-q-badges");
     badgesEl.innerHTML = `
       <span class="q-num-badge">Câu ${String(idx + 1).padStart(2, "0")} / ${ex.items.length}</span>
-      <span class="q-meta-badge" translate="no">#${q.id} · Slide ${q.slide}</span>
+      <span class="q-meta-badge" translate="no">#${q.id} · ${formatSlideBadgeText(q)}</span>
       <span class="q-meta-badge">${escapeHtml(q.sectionLabel)}</span>
       ${renderMultiBadgeHtml(q, selected.length, isChecked)}
     `;
@@ -1379,7 +1418,7 @@
             <div class="q-card-top">
               <div class="q-badges">
                 <span class="q-num-badge">Câu ${String(item.index + 1).padStart(2, "0")}</span>
-                <span class="q-meta-badge" translate="no">#${q.id} · Slide ${q.slide}</span>
+                <span class="q-meta-badge" translate="no">#${q.id} · ${formatSlideBadgeText(q)}</span>
                 <span class="q-meta-badge">${escapeHtml(q.sectionLabel)}</span>
                 ${renderMultiBadgeHtml(q, 0, true)}
                 ${q.conflict ? `<span class="q-conflict-badge">Xung đột Slide gốc</span>` : ""}
@@ -1406,7 +1445,7 @@
      VIEW 4: INTERACTIVE STUDY & FLASHCARD STUDIO
      ======================================================================== */
   function openStudyWithFilter({ set, section, special, query } = {}) {
-    document.getElementById("study-set-filter").value = set || "all";
+    document.getElementById("study-set-filter").value = set || (special === "conflicts" ? "all" : "verbatim");
     document.getElementById("study-section-filter").value = section || "all";
     document.getElementById("study-special-filter").value = special || "all";
     document.getElementById("study-search").value = query || "";
@@ -1435,28 +1474,33 @@
     const specialFilter = document.getElementById("study-special-filter").value;
 
     let allowedSetIds = null;
-    if (setFilter !== "all" && setFilter !== "unique") {
+    if (setFilter !== "all" && setFilter !== "verbatim") {
       const s = state.setMap.get(setFilter);
       if (s) allowedSetIds = new Set(s.questionIds);
     }
 
     const matched = state.data.questions.filter((q) => {
-      if (setFilter === "unique" && q.isDuplicate) return false;
+      if (setFilter === "verbatim" && q.format === "topic_key") return false;
       if (allowedSetIds && !allowedSetIds.has(q.id)) return false;
       if (secFilter !== "all" && q.sectionId !== secFilter) return false;
 
       if (specialFilter === "multi" && !q.isMulti) return false;
+      if (specialFilter === "highfreq" && (q.frequency || 1) <= 1) return false;
       if (specialFilter === "unmastered" && state.masteredMap[q.id]) return false;
       if (specialFilter === "conflicts" && !q.conflict && q.format === "full") return false;
-      if (specialFilter === "duplicates" && q.duplicateSlides.length === 0) return false;
 
       if (rawQuery) {
-        // Exact #id or slide match
-        if (rawQuery === `#${q.id}` || rawQuery === `slide ${q.slide}` || rawQuery === String(q.id)) {
+        const slidesArr = q.slides || [q.slide];
+        if (
+          rawQuery === `#${q.id}` ||
+          rawQuery === String(q.id) ||
+          slidesArr.some((sl) => rawQuery === `slide ${sl}`)
+        ) {
           return true;
         }
+        const slideTokens = slidesArr.map((sl) => `slide ${sl}`).join(" ");
         const hay = (
-          `#${q.id} slide ${q.slide} ` +
+          `#${q.id} ${slideTokens} ` +
           q.prompt +
           " " +
           q.options.map((o) => o.text).join(" ")
@@ -1672,8 +1716,9 @@
         <div class="q-card-top">
           <div class="q-badges">
             <span class="q-num-badge" translate="no">#${String(q.id).padStart(3, "0")}</span>
-            <span class="q-meta-badge" translate="no">Slide ${q.slide}</span>
+            <span class="q-meta-badge" translate="no">${formatSlideBadgeText(q)}</span>
             <span class="q-meta-badge">${escapeHtml(q.sectionLabel)}</span>
+            ${q.frequency > 1 ? `<span class="q-meta-badge">Lặp ${q.frequency}x trong slide</span>` : ""}
             ${renderMultiBadgeHtml(q, draft.selected.length, revealed)}
             ${q.conflict ? `<span class="q-conflict-badge">Xung đột đáp án gốc</span>` : ""}
             ${mistakeCount > 0 ? `<span class="q-meta-badge" style="color:var(--wrong); border-color:var(--wrong-border);">Sai ${mistakeCount} lần</span>` : ""}
